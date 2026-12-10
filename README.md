@@ -4,8 +4,9 @@ A small command-line task manager written in Python. It is intended as a
 learning project for practicing clear separation between models, JSON
 persistence, business logic, and command-line interaction.
 
-This repository currently contains the initial project scaffold. The task
-operations are placeholders and will be implemented incrementally.
+This repository is being implemented incrementally. The validated task model
+is now available; persistence, task operations, and the CLI are still under
+development.
 
 ## Requirements
 
@@ -70,8 +71,7 @@ error rather than silently discarded.
 
 ## Running tests
 
-The initial test files are placeholders. Once tests are implemented, run the
-standard-library test suite from the repository root with:
+Run the standard-library test suite from the repository root with:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -80,7 +80,6 @@ python -m unittest discover -s tests -v
 ## Current limitations
 
 - The command-line interface is not implemented yet.
-- Task models, JSON persistence, manager operations, and automated tests are
-  placeholders.
+- JSON persistence, manager operations, and the CLI are still placeholders.
 - There are no due dates, priorities, recurring tasks, graphical interface,
   web API, authentication, or database support.
