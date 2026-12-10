@@ -4,9 +4,9 @@ A small command-line task manager written in Python. It is intended as a
 learning project for practicing clear separation between models, JSON
 persistence, business logic, and command-line interaction.
 
-This repository is being implemented incrementally. The validated task model,
-JSON persistence, and task operations are now available; the command-line
-interface is still under development.
+This repository was built incrementally. The validated task model, JSON
+persistence, task operations, and an interactive command-line interface are
+now available.
 
 ## Requirements
 
@@ -41,58 +41,63 @@ tests/
 ├── __init__.py
 ├── test_models.py
 ├── test_storage.py
-└── test_manager.py
+├── test_manager.py
+└── test_cli.py
 data/
 └── .gitkeep          # Runtime task data will live here
 ```
 
 ## Running the application
 
-The command-line application is not implemented yet. Once the CLI is
-complete, it will be run from the repository root with:
+From the repository root, with the editable install described in
+[Setup](#setup):
 
 ```bash
 python -m task_manager
 ```
 
-If you have not run the editable install, you can put the source directory on
-`PYTHONPATH` instead:
+Without installing, use the source directory directly:
 
 ```bash
 PYTHONPATH=src python -m task_manager
 ```
 
+The application prints a numbered menu and repeats it after each action until
+you choose `7` or close the input stream (`Ctrl+D` on Linux/macOS,
+`Ctrl+Z` then Enter on Windows).
+
 ## Supported operations
 
-The following operations are implemented by `TaskManager` in `manager.py`:
+Choose an option by number:
 
-- Add a task with a title and optional description.
-- List all tasks.
-- View a task by its ID.
-- Update a task's title and description.
-- Mark a task as completed.
-- Delete a task.
+1. **Add a task** — prompts for a title and an optional description. A blank
+   or whitespace-only title is rejected.
+2. **List tasks** — prints one line per task, for example
+   `#1 [pending] Read - Finish the book`.
+3. **View a task** — prompts for an ID and prints the title, status, creation
+   timestamp, and description.
+4. **Update a task** — prompts for an ID, then a new title and description.
+   Leave an answer blank to keep the current value; enter `-` to clear the
+   description.
+5. **Mark a task as completed** — prompts for an ID. Completing an already
+   completed task is harmless.
+6. **Delete a task** — prompts for an ID and asks for confirmation. Anything
+   other than `y` cancels.
+7. **Quit** — exits the application.
 
-Unknown IDs raise `TaskNotFoundError`, and invalid titles raise `ValueError`.
-Each change is saved immediately to `data/tasks.json`.
+Unknown IDs, non-numeric IDs, invalid titles, unreadable data, and invalid menu
+choices print an `Error: ...` message and return to the menu instead of
+crashing. Every change is written to the data file immediately.
 
-The command-line interface that exposes these operations is not implemented
-yet. For now they can be used from Python:
-
-```python
-from task_manager import TaskManager
-
-manager = TaskManager()
-task = manager.add_task("Read", "Finish the book")
-manager.update_task(task.id, title="Read more")
-manager.complete_task(task.id)
-manager.delete_task(task.id)
-```
+The same operations are available from Python through `TaskManager`, for
+example `TaskManager().add_task("Read", "Finish the book")`.
 
 ## Task data
 
-Tasks are stored as UTF-8 JSON in `data/tasks.json`. Runtime task data is
-intentionally excluded from version control.
+Tasks are stored as UTF-8 JSON in `data/tasks.json`, relative to the directory
+you run the command from. Running from the repository root uses the tracked
+`data/` folder. Runtime task data is intentionally excluded from version
+control.
 
 Persistence behaviour, as implemented in `storage.py`:
 
@@ -121,7 +126,9 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Current limitations
 
-- The command-line interface is not implemented yet; operations are only
-  available through the `TaskManager` Python API.
+- A completed task cannot be changed back to pending, and there is no way to
+  edit the creation timestamp.
+- Tasks are always listed in storage order; there is no sorting, filtering, or
+  search.
 - There are no due dates, priorities, recurring tasks, graphical interface,
   web API, authentication, or database support.
