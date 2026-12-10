@@ -1,7 +1,7 @@
 """Data model for tasks managed by the application."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import ClassVar, Mapping
 
 
@@ -30,7 +30,7 @@ class Task:
             raise ValueError("Task title must be a non-empty string.")
         if not isinstance(self.description, str):
             raise ValueError("Task description must be a string.")
-        if self.status not in self.VALID_STATUSES:
+        if not isinstance(self.status, str) or self.status not in self.VALID_STATUSES:
             raise ValueError("Task status must be 'pending' or 'completed'.")
         if not isinstance(self.created_at, str):
             raise ValueError("Task created_at must be an ISO 8601 timestamp.")
@@ -41,6 +41,17 @@ class Task:
             raise ValueError(
                 "Task created_at must be an ISO 8601 timestamp."
             ) from error
+
+    @classmethod
+    def create(cls, id: int, title: str, description: str = "") -> "Task":
+        """Create a new pending task with the current UTC timestamp."""
+        return cls(
+            id=id,
+            title=title,
+            description=description,
+            status="pending",
+            created_at=datetime.now(timezone.utc).isoformat(),
+        )
 
     def to_dict(self) -> dict[str, object]:
         """Return the task in a JSON-serializable dictionary."""

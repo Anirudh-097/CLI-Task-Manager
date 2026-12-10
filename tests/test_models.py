@@ -1,8 +1,9 @@
 """Tests for the task data model."""
 
 import unittest
+from datetime import datetime
 
-from task_manager.models import Task
+from task_manager import Task
 
 
 class TaskTests(unittest.TestCase):
@@ -26,6 +27,13 @@ class TaskTests(unittest.TestCase):
         task = Task(1, "Read", "", "pending", "2026-12-10T12:00:00+00:00")
 
         self.assertEqual(task.description, "")
+
+    def test_create_sets_pending_status_and_utc_timestamp(self) -> None:
+        task = Task.create(1, "Read")
+
+        self.assertEqual(task.status, "pending")
+        self.assertEqual(task.description, "")
+        self.assertIsNotNone(datetime.fromisoformat(task.created_at).tzinfo)
 
     def test_invalid_id_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "positive"):
