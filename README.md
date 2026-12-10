@@ -4,9 +4,9 @@ A small command-line task manager written in Python. It is intended as a
 learning project for practicing clear separation between models, JSON
 persistence, business logic, and command-line interaction.
 
-This repository is being implemented incrementally. The validated task model
-and JSON persistence are now available; task operations and the CLI are still
-under development.
+This repository is being implemented incrementally. The validated task model,
+JSON persistence, and task operations are now available; the command-line
+interface is still under development.
 
 ## Requirements
 
@@ -64,7 +64,7 @@ PYTHONPATH=src python -m task_manager
 
 ## Supported operations
 
-The planned operations are:
+The following operations are implemented by `TaskManager` in `manager.py`:
 
 - Add a task with a title and optional description.
 - List all tasks.
@@ -73,7 +73,21 @@ The planned operations are:
 - Mark a task as completed.
 - Delete a task.
 
-These operations are not available yet.
+Unknown IDs raise `TaskNotFoundError`, and invalid titles raise `ValueError`.
+Each change is saved immediately to `data/tasks.json`.
+
+The command-line interface that exposes these operations is not implemented
+yet. For now they can be used from Python:
+
+```python
+from task_manager import TaskManager
+
+manager = TaskManager()
+task = manager.add_task("Read", "Finish the book")
+manager.update_task(task.id, title="Read more")
+manager.complete_task(task.id)
+manager.delete_task(task.id)
+```
 
 ## Task data
 
@@ -107,7 +121,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Current limitations
 
-- The command-line interface is not implemented yet.
-- Manager operations (add, update, complete, delete) are still placeholders.
+- The command-line interface is not implemented yet; operations are only
+  available through the `TaskManager` Python API.
 - There are no due dates, priorities, recurring tasks, graphical interface,
   web API, authentication, or database support.
